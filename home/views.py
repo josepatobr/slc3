@@ -103,3 +103,6 @@ def tasks(request, task_id):
         "managers": UserSingUp.objects.all(),
     }
     return render(request, "tasks.html", context)
+
+
+
