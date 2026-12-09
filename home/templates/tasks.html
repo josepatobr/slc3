@@ -17,8 +17,6 @@
                     <p class="description">Você ainda não criou nenhuma task.</p>
                 {% endfor %}
             </ul>
-            
-
         </aside>
 
         
@@ -27,14 +25,17 @@
                 <p class="main_description"> 
                     {{ task.description_task }}
                 <br>
-            <input type="text" class="description_task" name="description_task" placeholder="Descrição da sua Task">
+            <form method="post">{% csrf_token %}
+                <input type="text" class="description_task" name="description_task" value="{{ task.description_task }}" placeholder="Descrição da sua Task">
+                <button type="submit">Salvar descrição</button>
+            </form>
             <br>
             <hr>
             
             <div class="container-stages">
                 <div class="form_stage">
                     <h3 style="color: white;"> Não iniciado </h3>
-                    <select class="select-stage" id="select-stage" name="stage_select">
+                    <select class="select-stage" id="select-IN" name="stage_select">
                         <option value=""  style="color: white; background-color: rgb(11 14 18); " disabled selected>Selecione uma tarefa</option>
                             {% for stage in stages %}
                                 {% if stage.status_stages == "not_started" %}
@@ -44,7 +45,9 @@
                     </select>
                             
                     <form method="post">{% csrf_token %}
+                        <input type="hidden" name="status_stages" value="not_started">
                         <input type="text" class="name_stages" name="name_stages" placeholder="Novo projeto">
+                        <button type="submit">Criar</button>
                     </form>
                 </div>
                 
@@ -52,8 +55,8 @@
                 
                 <div class="form_stage" style="border-color: blue;">
                     <h3 style="color: rgb(32, 71, 244);"> Em andamento </h3>
-                    <select class="select-stage"  id="select-stage" name="stage_select">
-                        <option value=""  style="color: white; background-color: rgb(11 14 18); " disabled selected>Selecione uma tarefa</option>
+                    <select class="select-stage"  id="select-ANDA" name="stage_select">
+                        <option value="" style="color: white; background-color: rgb(11 14 18); " disabled selected>Selecione uma tarefa</option>
                             {% for stage in stages %}
                                 {% if stage.status_stages == "in_progress" %}
                                     <option class="options" value="{{ stage.id }}">{{ stage.name_stages }}</option>
@@ -62,14 +65,16 @@
                     </select>
                             
                     <form method="post">{% csrf_token %}
+                        <input type="hidden" name="status_stages" value="in_progress">
                         <input type="text" class="name_stages" name="name_stages" placeholder="Novo projeto">
+                        <button type="submit">Criar</button>
                     </form>
                 </div>
                 
                 <div class="form_stage" style="border-color: green;">
                     <h3 style="color: rgb(9, 255, 1);"> Concluido </h3>
-                    <select class="select-stage " id="select-stage" name="stage_select">
-                        <option value=""  style="color: white; background-color: rgb(11 14 18); " disabled selected>Selecione uma tarefa</option>
+                    <select class="select-stage " id="select-CON" name="stage_select">
+                        <option value="" style="color: white; background-color: rgb(11 14 18); " disabled selected>Selecione uma tarefa</option>
                             {% for stage in stages %}
                                 {% if stage.status_stages == "completed" %}
                                     <option class="options" value="{{ stage.id }}">{{ stage.name_stages }}</option>
@@ -78,7 +83,9 @@
                     </select>
                             
                     <form method="post">{% csrf_token %}
+                        <input type="hidden" name="status_stages" value="completed">
                         <input type="text" class="name_stages" name="name_stages" placeholder="Novo projeto">
+                        <button type="submit">Criar</button>
                     </form>
                 </div>
             </div>
@@ -124,13 +131,21 @@
                                         <option value="in_progress" {% if stage.status_stages == "in_progress" %}selected{% endif %}>Em andamento</option>
                                         <option value="completed" {% if stage.status_stages == "completed" %}selected{% endif %}>Concluído</option>
                                     </select>   
+                                    <button type="submit" id="salvar_status">salvar</button>
                                 </div>
 
                                 <div style="margin-bottom: 15px;">
                                     <label style="color: white; display: block; margin-bottom: 5px;">Responsável pela tarefa:</label>
-                                    <input type="text" name="project_manager_stage" value="{{ stage.project_manager }}" style="width: 20%; color: black;">   
+                                    <select name="project_manager_stage" style="width: 20%; color: black;">
+                                        <option value="">Sem responsável</option>
+                                        {% for manager in managers %}
+                                            <option value="{{ manager.id }}" {% if manager in stage.project_manager.all %}selected{% endif %}>
+                                                {{ manager.name }}
+                                            </option>
+                                        {% endfor %}
+                                    </select>
                                 </div>
-
+                                
                                 <div style="margin-bottom: 15px;">
                                     <label style="color: white; display: block; margin-bottom: 5px;">Data prevista para o fim:</label>
                                     <input type="date" name="date_stage" value="{{ stage.end_date|date:'Y-m-d' }}" style="width: 20%; color: black;">  
@@ -143,36 +158,27 @@
                     {% endfor %}
                 </div>
             </div>
-
-
-
-            
-            
         </main>
     </div>
 
     <script>
-    document.addEventListener("change", function(event) {
-        if (event.target && event.target.id === "select-stage") {
-            const selectedStageId = event.target.value;
+        document.addEventListener("change", function(event) {
+            if (event.target && event.target.classList.contains("select-stage")) {
+                const selectedStageId = event.target.value;
 
-            const allStages = document.querySelectorAll(".stage-item");
-            allStages.forEach(item => {
-                item.style.display = "none";
-            });
+                const allStages = document.querySelectorAll(".stage-item");
+                allStages.forEach(item => {
+                    item.style.display = "none";
+                });
 
-            if (selectedStageId) {
-                const targetStage = document.getElementById(`stage-item-${selectedStageId}`);
-                if (targetStage) {
-                    targetStage.style.display = "block";
+                if (selectedStageId) {
+                    const targetStage = document.getElementById(`stage-item-${selectedStageId}`);
+                    if (targetStage) {
+                        targetStage.style.display = "block";
+                    }
                 }
             }
-        }
-    });
-            
-
-    
+        });    
     </script>
-
 {% endblock %}
 

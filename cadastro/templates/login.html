@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+<br><br><br>
+<div>
+    <h1 class="title">SLC3</h1>
+    <p class="description">Bem vindo ao site SLC3, você já possui uma conta?</p>
+</div>
+
+<div class="father-pag-login">
+    {% if messages %}
+        <ul class="messages">
+            {% for message in messages %}
+                <li {% if message.tags %} class="{{ message.tags }}"{% endif %}>
+                    {{ message }}
+                </li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+
+    <form class="form-login" id="id-login" method="POST">{% csrf_token %}
+        <h1 class="titulo-form">Login</h1>
+        <div class="inputs">
+            <input class="camp-inputs" type="email" placeholder="Digite seu email" id="input-email" name="email">
+            <input class="camp-inputs" type="password" placeholder="Digite sua senha" id="input-password" name="password">
+        </div>
+
+        <button type="submit" id="submit-form-login">Entrar</button>
+        <br>
+        <a href="{% url 'singup' %}">Cadastro</a>
+    </form>
+</div>
+
+<script>
+    const GetInputsLogin = document.getElementById("id-login");
+    const emailInput = document.getElementById("input-email");
+    const passwordInput = document.getElementById("input-password");
+
+    function GetCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== "") {
+            const cookies = document.cookie.split(";");
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + "=")) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+
+    GetInputsLogin.addEventListener("submit", function(event) {
+        event.preventDefault();
+
+        const everything_filled = emailInput.value !== "" && passwordInput.value !== "";
+        if (!everything_filled) {
+            alert("Preencha todos os campos antes de entrar.");
+            return;
+        }
+
+        const Login_User = {
+            email: emailInput.value.trim(),
+            password: passwordInput.value,
+        };
+
+        fetch("{% url 'login' %}", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "X-CSRFToken": GetCookie("csrftoken"),
+            },
+            body: JSON.stringify(Login_User),
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.sucesso) {
+                alert("Usuário logado com sucesso!");
+                window.location.href = "{% url 'home' %}";
+            } else {
+                alert("Erro ao logar: " + (data.erro || "Tente novamente."));
+            }
+        })
+        .catch(error => {
+            console.error("Erro:", error);
+        });
+    });
+</script>
+{% endblock %}

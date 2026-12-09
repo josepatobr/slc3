@@ -29,12 +29,13 @@
         <br>
         
         <form class="form_task" method="post">{% csrf_token %}
-            <input type="text" class="name_task" name="name_task" placeholder="Nome da sua tarefa">
+            <input type="text" id="name_task" class="name_task" name="name_task" placeholder="Nome da sua tarefa">
             <br>
-            <input type="text" class="description_task" name="description_task" placeholder="Descrição da sua Task">
+            <input type="text" id="description_task" class="description_task" name="description_task" placeholder="Descrição da sua Task">
             <br>
             <button class="btn" type="submit">Criar Tarefa</button>
         </form>
+        
         {% if messages %}
             <div class="messages-container">
                 {% for message in messages %}
